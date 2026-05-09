@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Meter X</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at top, #ff6b81 0%, #ff4d6d 30%, #141414 100%);
+            overflow: hidden; 
+        }
+        .container {
+            width: 95%; max-width: 450px; max-height: 90vh; background: rgba(255,255,255,0.08); 
+            backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 30px; box-shadow: 0 0 40px rgba(255,77,109,0.3);
+            display: flex; flex-direction: column;
+        }
+        .scroll-content { padding: 25px; overflow-y: auto; }
+        .logo { font-size: 50px; text-align: center; animation: beat 1s infinite alternate; }
+        @keyframes beat { to { transform: scale(1.1); } }
+        h1 { color: white; text-align: center; font-size: 28px; margin-bottom: 5px; }
+        .desc { color: #ffdbe3; text-align: center; font-size: 13px; margin-bottom: 20px; }
+        .input-group { text-align: left; display: flex; flex-direction: column; gap: 15px; }
+        input {
+            width: 100%; padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.1);
+            color: white; border: 1px solid rgba(255,255,255,0.1); outline: none; font-size: 14px;
+        }
+        .row { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; }
+        label { color: #ffdbe3; font-size: 11px; font-weight: 600; margin-bottom: 5px; display: block; }
+        .btn-main {
+            width: 100%; padding: 16px; margin-top: 20px; border: none; border-radius: 15px;
+            background: linear-gradient(135deg, #ff4d6d, #ff758f); color: white;
+            font-size: 16px; font-weight: 700; cursor: pointer;
+        }
+        .loading { display: none; text-align: center; margin-top: 30px; }
+        .progress-bar { width: 100%; height: 10px; border-radius: 10px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 15px 0; }
+        .progress { width: 0%; height: 100%; background: #ff4d6d; transition: 0.3s; }
+        .hidden { display: none !important; }
+        .troll-card {
+            text-align: left; background: #1a1a1a; color: #fff; padding: 15px; 
+            border-radius: 15px; font-size: 13px; border: 1px solid #333; margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="scroll-content" id="scroll-area">
+        <div id="setup-view">
+            <div class="logo">❤️</div>
+            <h1>LOVE METER X</h1>
+            <p class="desc">Hệ thống phân tích AI</p>
+
+            <form id="loveForm">
+                <div class="input-group">
+                    <div>
+                        <label>BẠN LÀ AI?</label>
+                        <input type="text" name="Ten_Nguoi_Choi" placeholder="Họ tên của bạn..." required style="margin-bottom:10px;">
+                        <div class="row">
+                            <input type="text" class="date-mask" name="Ngay_Sinh_Ban" placeholder="Ngày sinh (DD/MM/YYYY)" inputmode="numeric" maxlength="10">
+                            <input type="text" name="Que_Quan_Ban" placeholder="Quê quán...">
+                        </div>
+                    </div>
+                    <div>
+                        <label>ĐỐI TƯỢNG PHÂN TÍCH</label>
+                        <input type="text" name="Ten_Crush" placeholder="Tên người ấy..." required style="margin-bottom:10px;">
+                        <div class="row">
+                            <input type="text" class="date-mask" name="Ngay_Sinh_Crush" placeholder="Ngày sinh (DD/MM/YYYY)" inputmode="numeric" maxlength="10">
+                            <input type="text" name="Que_Quan_Crush" placeholder="Quê quán...">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-main">💘 PHÂN TÍCH TƯƠNG THÍCH</button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="progress-bar"><div class="progress" id="progress"></div></div>
+            <p style="color:white; font-size: 14px;">Đang truy xuất dữ liệu...</p>
+        </div>
+
+        <div id="troll-view" class="hidden">
+            <h1 style="font-size: 50px; text-align: center;">💀</h1>
+            <h2 style="color: #ff4d6d; text-align: center; text-transform: uppercase; font-size: 18px; margin-bottom: 10px;">Bố Quyên Tiếp Nhận Thông Tin Nhé!!!</h2>
+            <div class="troll-card">
+                <p style="color: #00ff88; font-family: monospace; margin-bottom: 8px;">[SYSTEM]: KHAI THÁC THÀNH CÔNG...</p>
+                <p>📍 <b>Đối tượng:</b> <span id="res-n1"></span></p>
+                <p>📍 <b>Crush:</b> <span id="res-n2"></span></p>
+                <p>📩 <b>Trạng thái:</b> Đã gửi tới Email Admin!</p>
+            </div>
+            <button onclick="location.reload()" class="btn-main" style="background: #333; margin-top: 20px;">🔄 Xóa dấu vết</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.date-mask').forEach(input => {
+
+    input.addEventListener('input', function(e) {
+
+        let digits = e.target.value.replace(/\D/g, '');
+        digits = digits.substring(0, 8);
+
+        let formatted = '';
+
+        if (digits.length <= 2) {
+            formatted = digits;
+        } 
+        else if (digits.length <= 4) {
+            formatted =
+                digits.substring(0, 2) + '/' +
+                digits.substring(2);
+        } 
+        else {
+            formatted =
+                digits.substring(0, 2) + '/' +
+                digits.substring(2, 4) + '/' +
+                digits.substring(4);
+        }
+
+        e.target.value = formatted;
+    });
+
+});
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace') {
+                const value = e.target.value;
+
+                if (value.endsWith('/')) {
+                    e.target.value = value.substring(0, value.length - 1);
+                }
+            }
+        });
+    });
+
+
+    const form = document.getElementById('loveForm');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        const n1 = form.querySelector('[name="Ten_Nguoi_Choi"]').value;
+        const n2 = form.querySelector('[name="Ten_Crush"]').value;
+
+        fetch("https://formspree.io/f/xkoypgrw", {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'Accept': 'application/json' }
+        });
+
+        document.getElementById('setup-view').classList.add('hidden');
+        document.getElementById('loading').style.display = 'block';
+        
+        let w = 0;
+        const interval = setInterval(() => {
+            w += 2;
+            document.getElementById('progress').style.width = w + '%';
+            if (w >= 100) {
+                clearInterval(interval);
+                showTroll(n1, n2);
+            }
+        }, 40);
+    });
+
+    function showTroll(n1, n2) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('troll-view').classList.remove('hidden');
+        document.getElementById('res-n1').innerText = n1;
+        document.getElementById('res-n2').innerText = n2;
+        document.body.style.background = "#050505";
+    }
+</script>
+
+</body>
+</html>
